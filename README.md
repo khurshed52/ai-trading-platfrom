@@ -40,9 +40,21 @@ development, and artificial intelligence integration.
 - LLM function calling
 - AI agents and agentic workflows (in development)
 
-## Screenshots
 
-<!-- Add application screenshots here -->
+## System Architecture
+
+```mermaid
+flowchart TD
+    A[Next.js / React / TypeScript] --> B[Zustand / TanStack Query]
+    B --> C[Node.js / Express REST APIs]
+    C --> D[(PostgreSQL)]
+    C --> E[AI Integration Layer]
+    E --> F[Google Gemini]
+    E --> G[RAG]
+    E --> H[Function Calling]
+    E -.-> I[AI Agents - In Development]
+```
+
 
 ## Getting Started
 
