@@ -5,21 +5,43 @@ import {
   getAllTradingAccounts,
   getTradingAccounts,
 } from "@/services/accounts.service";
+import { useUserDetail } from "@/hooks/useUser";
 import type { TradingAccountsParams } from "@/types/accounts";
 
-const TRADING_ACCOUNTS_QUERY_KEY = ["trading-accounts"] as const;
+export const tradingAccountKeys = {
+  all: ["trading-accounts"] as const,
+  user: (userId: string) => ["trading-accounts", userId] as const,
+  allForUser: (userId: string) =>
+    [...tradingAccountKeys.user(userId), "all"] as const,
+  paginatedForUser: (userId: string, params: TradingAccountsParams) =>
+    [
+      ...tradingAccountKeys.user(userId),
+      "paginated",
+      params.page,
+      params.pageSize,
+    ] as const,
+};
 
 export function useAllTradingAccounts() {
+  const userId = useUserDetail().data?.data.id;
+
   return useQuery({
-    queryKey: [...TRADING_ACCOUNTS_QUERY_KEY, "all"],
+    queryKey: tradingAccountKeys.allForUser(userId ?? "anonymous"),
     queryFn: getAllTradingAccounts,
+    enabled: Boolean(userId),
   });
 }
 
 export function useTradingAccounts(params: TradingAccountsParams) {
+  const userId = useUserDetail().data?.data.id;
+
   return useQuery({
-    queryKey: [...TRADING_ACCOUNTS_QUERY_KEY, params.page, params.pageSize],
+    queryKey: tradingAccountKeys.paginatedForUser(
+      userId ?? "anonymous",
+      params,
+    ),
     queryFn: () => getTradingAccounts(params),
+    enabled: Boolean(userId),
   });
 }
 
@@ -30,7 +52,7 @@ export function useCreateTradingAccount() {
     mutationFn: createTradingAccount,
     onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey: TRADING_ACCOUNTS_QUERY_KEY,
+        queryKey: tradingAccountKeys.all,
       });
     },
   });

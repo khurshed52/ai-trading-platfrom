@@ -3,7 +3,6 @@ import "react-international-phone/style.css";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
 import AntDesignProvider from "@/components/providers/AntDesignProvider";
 import QueryProvider from "@/components/providers/query-provider";
-import GeminiChat from "@/components/chat/gemini-chat";
 import { Sora } from "next/font/google";
 import "./globals.css";
 
@@ -32,7 +31,6 @@ export default function RootLayout({
           <AntDesignProvider>
             <QueryProvider>
               {children}
-              <GeminiChat />
             </QueryProvider>
           </AntDesignProvider>
         </AntdRegistry>

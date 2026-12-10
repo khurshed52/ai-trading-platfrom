@@ -1,17 +1,29 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Drawer } from "antd";
 
 import { AiContextPanel } from "./ai-context-panel";
 import { AiHero } from "./ai-hero";
 import { ChatWorkspace } from "./chat-workspace";
 import { ConversationPanel } from "./conversation-panel";
-import { useTradeProAiChat } from "./use-tradepro-ai-chat";
+import { useTradeProAiChat } from "@/hooks/useTradeProAiChat";
+import { useAllTradingAccounts } from "@/hooks/useAccounts";
+import { mapTradingAccountsToCardAccounts } from "./trading-accounts-card";
+import { mapTradingAccountsToBalanceCardAccounts } from "./trading-account-balances-card";
 
 export function TradeProAiPage() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const chat = useTradeProAiChat();
+  const accountsQuery = useAllTradingAccounts();
+  const currentTradingAccounts = useMemo(() => {
+    if (!accountsQuery.isSuccess) return undefined;
+    return mapTradingAccountsToCardAccounts(accountsQuery.data.data);
+  }, [accountsQuery.data, accountsQuery.isSuccess]);
+  const currentTradingAccountBalances = useMemo(() => {
+    if (!accountsQuery.isSuccess) return undefined;
+    return mapTradingAccountsToBalanceCardAccounts(accountsQuery.data.data);
+  }, [accountsQuery.data, accountsQuery.isSuccess]);
 
   function selectConversation(conversationId: string) {
     chat.selectConversation(conversationId);
@@ -22,10 +34,13 @@ export function TradeProAiPage() {
     <ConversationPanel
       conversations={chat.conversations}
       activeConversationId={chat.activeConversationId}
+      error={chat.conversationListError}
+      isLoading={chat.isConversationListLoading}
       onNewChat={() => {
         chat.newConversation();
         setHistoryOpen(false);
       }}
+      onReload={() => void chat.reloadConversationList()}
       onSelect={selectConversation}
     />
   );
@@ -36,14 +51,23 @@ export function TradeProAiPage() {
         <AiHero />
 
         <div className="grid min-w-0 gap-4 md:grid-cols-[minmax(270px,36fr)_minmax(0,64fr)]">
-          <div className="hidden min-w-0 md:block">
+          <div className="hidden h-[680px] min-h-[520px] min-w-0 md:block">
             {conversations}
           </div>
           <div className="min-w-0">
             <ChatWorkspace
+              chatMode={chat.chatMode}
               conversation={chat.activeConversation}
+              conversationError={chat.conversationHistoryError}
+              currentTradingAccounts={currentTradingAccounts}
+              currentTradingAccountBalances={currentTradingAccountBalances}
+              isConversationLoading={chat.isConversationLoading}
               isStreaming={chat.isStreaming}
+              onCancel={chat.cancelStreaming}
+              onModeChange={chat.changeMode}
               onOpenHistory={() => setHistoryOpen(true)}
+              onReloadConversation={chat.reloadConversation}
+              onRetry={chat.retryMessage}
               onSend={chat.sendMessage}
             />
           </div>

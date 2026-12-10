@@ -10,6 +10,8 @@ import { ROUTES } from "@/constants/routes";
 import { useUserDetail } from "@/hooks/useUser";
 import { AUTH_SESSION_EXPIRED_EVENT } from "@/lib/auth-events";
 import { notificationKeys } from "@/hooks/useNotifications";
+import { tradingAccountKeys } from "@/hooks/useAccounts";
+import { fundTransactionKeys } from "@/hooks/useTransactions";
 import { canAccessKycProtectedRoutes, isKycStatus } from "@/lib/kyc";
 import DashboardHeader from "./header";
 import DashboardSidebar from "./sidebar";
@@ -61,6 +63,12 @@ export default function DashboardShell({
       queryClient.removeQueries({
         queryKey: notificationKeys.user(previousUserId),
       });
+      queryClient.removeQueries({
+        queryKey: tradingAccountKeys.user(previousUserId),
+      });
+      queryClient.removeQueries({
+        queryKey: fundTransactionKeys.user(previousUserId),
+      });
     }
 
     previousUserIdRef.current = currentUserId;
@@ -70,6 +78,8 @@ export default function DashboardShell({
     function redirectToLogin() {
       void queryClient.cancelQueries();
       queryClient.removeQueries({ queryKey: notificationKeys.all });
+      queryClient.removeQueries({ queryKey: tradingAccountKeys.all });
+      queryClient.removeQueries({ queryKey: fundTransactionKeys.all });
       router.replace(ROUTES.AUTH.LOGIN);
     }
 

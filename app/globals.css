@@ -224,6 +224,31 @@ body {
   background: rgb(148 163 184 / 25%);
 }
 
+.tradepro-conversation-scrollbar {
+  scrollbar-color: #94a3b8 #f1f5f9;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+
+.tradepro-conversation-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.tradepro-conversation-scrollbar::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: #f1f5f9;
+}
+
+.tradepro-conversation-scrollbar::-webkit-scrollbar-thumb {
+  border: 2px solid #f1f5f9;
+  border-radius: 999px;
+  background: #94a3b8;
+}
+
+.tradepro-conversation-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
 
 .tradepro-market-tabs.ant-segmented {
   padding: 0;

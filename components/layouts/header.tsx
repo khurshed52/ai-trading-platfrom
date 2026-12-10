@@ -30,6 +30,8 @@ import {
 import { useUserDetail } from "@/hooks/useUser";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { notificationKeys } from "@/hooks/useNotifications";
+import { tradingAccountKeys } from "@/hooks/useAccounts";
+import { fundTransactionKeys } from "@/hooks/useTransactions";
 import { HeaderAssistantLink } from "./header-assistant-link";
 
 type DashboardHeaderProps = {
@@ -90,6 +92,8 @@ export default function DashboardHeader({
       logout(undefined, {
         onSettled: () => {
           queryClient.removeQueries({ queryKey: notificationKeys.all });
+          queryClient.removeQueries({ queryKey: tradingAccountKeys.all });
+          queryClient.removeQueries({ queryKey: fundTransactionKeys.all });
           notifyAuthLogout();
           router.replace(ROUTES.AUTH.LOGIN);
         },

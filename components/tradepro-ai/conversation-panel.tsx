@@ -1,30 +1,36 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Button, Empty, Input } from "antd";
-import { MessageSquare, Plus, Search } from "lucide-react";
+import { Alert, Button, Empty, Input, Spin } from "antd";
+import { MessageSquare, Plus, RefreshCw, Search } from "lucide-react";
 
 import type { TradeProAiConversation } from "./types";
 
 type ConversationPanelProps = {
   conversations: TradeProAiConversation[];
   activeConversationId?: string;
+  error?: string;
+  isLoading: boolean;
   onNewChat: () => void;
+  onReload: () => void;
   onSelect: (conversationId: string) => void;
 };
 
 export function ConversationPanel({
   conversations,
   activeConversationId,
+  error,
+  isLoading,
   onNewChat,
+  onReload,
   onSelect,
 }: ConversationPanelProps) {
   const [search, setSearch] = useState("");
   const filteredConversations = useMemo(() => {
     const query = search.trim().toLowerCase();
     return query
-      ? conversations.filter(({ title, messages }) =>
-          [title, ...messages.map(({ content }) => content)]
+      ? conversations.filter(({ title, lastMessagePreview, messages }) =>
+          [title, lastMessagePreview, ...messages.map(({ content }) => content)]
             .join(" ")
             .toLowerCase()
             .includes(query),
@@ -54,16 +60,40 @@ export function ConversationPanel({
         />
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-2">
-        {filteredConversations.length ? (
+      <div className="tradepro-conversation-scrollbar min-h-0 flex-1 overflow-y-scroll p-2">
+        {error ? (
+          <Alert
+            type="error"
+            showIcon
+            message="Unable to load conversations"
+            description={error}
+            action={
+              <Button
+                size="small"
+                icon={<RefreshCw size={13} />}
+                onClick={onReload}
+              >
+                Retry
+              </Button>
+            }
+            className="!m-1"
+          />
+        ) : null}
+        {isLoading && !conversations.length ? (
+          <div className="flex h-40 items-center justify-center">
+            <Spin tip="Loading conversations" />
+          </div>
+        ) : filteredConversations.length ? (
           <div className="space-y-1.5">
             <p className="mb-2 px-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
               Today
             </p>
             {filteredConversations.map((conversation) => {
-              const preview = conversation.messages
-                .findLast(({ role, content }) => role === "assistant" && content)
-                ?.content;
+              const preview =
+                conversation.lastMessagePreview ||
+                conversation.messages.findLast(
+                  ({ role, content }) => role === "assistant" && content,
+                )?.content;
               const selected = conversation.id === activeConversationId;
 
               return (
@@ -98,16 +128,16 @@ export function ConversationPanel({
               );
             })}
           </div>
-        ) : (
+        ) : !error ? (
           <Empty
             image={Empty.PRESENTED_IMAGE_SIMPLE}
             description={search ? "No matching conversations" : "No conversations yet"}
             className="!mt-16"
           />
-        )}
+        ) : null}
       </div>
       <p className="m-0 border-t border-slate-100 px-4 py-3 text-[11px] text-slate-400">
-        Conversations are saved in this browser for your account.
+        Conversations are securely saved to your TradePro account.
       </p>
     </section>
   );
