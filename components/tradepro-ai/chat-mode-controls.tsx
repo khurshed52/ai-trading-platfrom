@@ -289,13 +289,13 @@ export function ChatModeInformation({
             {isSupport ? "AI Support Agent" : "Standard Chat"}
           </strong>
           {isSupport
-            ? " — Ask about your accounts, KYC, transactions and TradePro policies."
-            : " — Ask general trading questions and learn about financial markets."}
+            ? " — Ask about your trading accounts, KYC, balances, fund transactions and TradePro policies."
+            : " — General trading education and guidance."}
         </p>
         <p className="m-0 text-slate-600">
           {isSupport
-            ? "It can securely retrieve authorised account information but cannot execute financial transactions."
-            : "Standard Chat provides educational guidance and does not retrieve personal account records."}
+            ? "Securely retrieves authorised TradePro information but cannot execute financial transactions."
+            : "Answers general trading questions without retrieving personal account records."}
         </p>
         {!supportAgentEnabled ? (
           <p className="m-0 font-medium text-amber-700">
