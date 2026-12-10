@@ -412,6 +412,7 @@ type ChatWorkspaceProps = {
   onReloadConversation: () => void;
   onRetry: (assistantMessageId: string) => Promise<void>;
   onSend: (prompt: string) => Promise<void>;
+  supportAgentEnabled: boolean;
 };
 
 export function ChatWorkspace({
@@ -428,6 +429,7 @@ export function ChatWorkspace({
   onReloadConversation,
   onRetry,
   onSend,
+  supportAgentEnabled,
 }: ChatWorkspaceProps) {
   const userQuery = useUserDetail();
   const [prompt, setPrompt] = useState("");
@@ -522,13 +524,12 @@ export function ChatWorkspace({
           </div>
         </div>
         <div className="flex w-full shrink-0 items-center gap-2 lg:w-auto">
-          {process.env.NODE_ENV === "development" ? (
-            <ChatModeSelector
-              mode={chatMode}
-              disabled={isStreaming || isConversationLoading}
-              onChange={onModeChange}
-            />
-          ) : null}
+          <ChatModeSelector
+            mode={chatMode}
+            disabled={isStreaming || isConversationLoading}
+            onChange={onModeChange}
+            supportAgentEnabled={supportAgentEnabled}
+          />
           <Button
             type="text"
             icon={<History size={17} />}
@@ -539,9 +540,10 @@ export function ChatWorkspace({
         </div>
       </header>
 
-      {process.env.NODE_ENV === "development" ? (
-        <ChatModeInformation mode={chatMode} />
-      ) : null}
+      <ChatModeInformation
+        mode={chatMode}
+        supportAgentEnabled={supportAgentEnabled}
+      />
 
       <div
         ref={scrollRef}

@@ -10,6 +10,7 @@ type ChatModeSelectorProps = {
   disabled?: boolean;
   mode: TradeProAiMode;
   onChange: (mode: TradeProAiMode) => void;
+  supportAgentEnabled: boolean;
 };
 
 type ModeOption = {
@@ -173,6 +174,7 @@ export function ChatModeSelector({
   disabled = false,
   mode,
   onChange,
+  supportAgentEnabled,
 }: ChatModeSelectorProps) {
   const [isTooltipVisible, setIsTooltipVisible] = useState(false);
   const [aiAgentButton, setAiAgentButton] = useState<HTMLButtonElement | null>(null);
@@ -211,6 +213,8 @@ export function ChatModeSelector({
       >
         {modeOptions.map((option) => {
           const isSelected = option.value === mode;
+          const isUnavailable =
+            option.value === "support" && !supportAgentEnabled;
           const Icon = option.icon;
 
           return (
@@ -219,7 +223,12 @@ export function ChatModeSelector({
               ref={option.value === "support" ? setAiAgentButton : undefined}
               type="button"
               aria-pressed={isSelected}
-              disabled={disabled}
+              disabled={disabled || isUnavailable}
+              title={
+                isUnavailable
+                  ? "The AI Support Agent is not enabled for this environment."
+                  : undefined
+              }
               onClick={() => selectMode(option.value)}
               className={`inline-flex min-h-10 min-w-0 cursor-pointer items-center justify-center gap-2 rounded-lg border px-2.5 text-xs font-semibold transition sm:min-w-36 sm:px-3 ${
                 isSelected
@@ -238,14 +247,20 @@ export function ChatModeSelector({
           );
         })}
       </div>
-      {isTooltipVisible && aiAgentButton ? (
+      {supportAgentEnabled && isTooltipVisible && aiAgentButton ? (
         <AiAgentTooltip anchor={aiAgentButton} onDismiss={dismissTooltip} />
       ) : null}
     </>
   );
 }
 
-export function ChatModeInformation({ mode }: { mode: TradeProAiMode }) {
+export function ChatModeInformation({
+  mode,
+  supportAgentEnabled,
+}: {
+  mode: TradeProAiMode;
+  supportAgentEnabled: boolean;
+}) {
   const isSupport = mode === "support";
 
   return (
@@ -282,6 +297,11 @@ export function ChatModeInformation({ mode }: { mode: TradeProAiMode }) {
             ? "It can securely retrieve authorised account information but cannot execute financial transactions."
             : "Standard Chat provides educational guidance and does not retrieve personal account records."}
         </p>
+        {!supportAgentEnabled ? (
+          <p className="m-0 font-medium text-amber-700">
+            AI Support Agent access is not enabled for this environment.
+          </p>
+        ) : null}
       </div>
     </aside>
   );

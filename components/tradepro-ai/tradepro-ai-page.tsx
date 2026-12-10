@@ -12,7 +12,11 @@ import { useAllTradingAccounts } from "@/hooks/useAccounts";
 import { mapTradingAccountsToCardAccounts } from "./trading-accounts-card";
 import { mapTradingAccountsToBalanceCardAccounts } from "./trading-account-balances-card";
 
-export function TradeProAiPage() {
+export function TradeProAiPage({
+  supportAgentEnabled,
+}: {
+  supportAgentEnabled: boolean;
+}) {
   const [historyOpen, setHistoryOpen] = useState(false);
   const chat = useTradeProAiChat();
   const accountsQuery = useAllTradingAccounts();
@@ -69,6 +73,7 @@ export function TradeProAiPage() {
               onReloadConversation={chat.reloadConversation}
               onRetry={chat.retryMessage}
               onSend={chat.sendMessage}
+              supportAgentEnabled={supportAgentEnabled}
             />
           </div>
         </div>
