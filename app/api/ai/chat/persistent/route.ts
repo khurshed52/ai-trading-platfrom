@@ -63,15 +63,20 @@ export async function POST(request: Request) {
 
   const requestedAgent = request.headers.get("x-ai-agent")?.trim().toLowerCase();
   const useSupportAgent = requestedAgent === "support";
-  if (useSupportAgent && process.env.NODE_ENV !== "development") {
+  const supportAgentAllowed =
+    process.env.NODE_ENV === "development" ||
+    (process.env.NODE_ENV === "production" &&
+      process.env.ENABLE_SUPPORT_AGENT_INTERNAL === "true");
+
+  if (useSupportAgent && !supportAgentAllowed) {
     return NextResponse.json(
       {
-        statusCode: 400,
+        statusCode: 403,
         code: "SUPPORT_AGENT_UNAVAILABLE",
-        message: "The AI Support Agent is available only for development testing.",
+        message: "The AI Support Agent is not enabled for this environment.",
         data: null,
       },
-      { status: 400 },
+      { status: 403 },
     );
   }
 
