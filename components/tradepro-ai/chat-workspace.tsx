@@ -664,9 +664,16 @@ export function ChatWorkspace({
                   >
                     {!isUser &&
                     message.executionMode === "SUPPORT_AGENT" ? (
-                      <span className="mb-1.5 inline-flex rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-violet-700 ring-1 ring-inset ring-violet-200">
-                        Support Agent
-                      </span>
+                      <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+                        <span className="inline-flex rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-violet-700 ring-1 ring-inset ring-violet-200">
+                          Support Agent
+                        </span>
+                        {message.intentCategory ? (
+                          <span className="inline-flex rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-blue-700 ring-1 ring-inset ring-blue-200">
+                            Intent: {message.intentCategory}
+                          </span>
+                        ) : null}
+                      </div>
                     ) : null}
                     {showMessageBubble ? (
                       <div className={isUser ? "max-w-full" : "max-w-[85%]"}>

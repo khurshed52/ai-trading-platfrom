@@ -20,6 +20,14 @@ export type TradeProAiMode = "standard" | "support";
 
 export type TradeProAiExecutionMode = "STANDARD_CHAT" | "SUPPORT_AGENT";
 
+export type TradeProAiIntentCategory =
+  | "DEPOSIT"
+  | "WITHDRAWAL"
+  | "KYC"
+  | "BALANCE"
+  | "ACCOUNT_ACCESS"
+  | "OTHER";
+
 export type AiNewsSource = {
   title: string;
   publisher: string | null;
@@ -79,6 +87,7 @@ export type PersistentTradeProAiResult = {
   requiresLiveData?: boolean;
   usage?: TradeProAiUsage;
   executionMode?: TradeProAiExecutionMode;
+  intentCategory?: TradeProAiIntentCategory;
   sources?: AiNewsSource[];
   answerSources?: AiAnswerSource[];
   toolsCalled?: string[];
@@ -104,6 +113,7 @@ export type TradeProAiHistoryMessage = {
   content: string;
   createdAt: string;
   executionMode?: TradeProAiExecutionMode;
+  intentCategory?: TradeProAiIntentCategory;
   sources?: AiNewsSource[];
   answerSources?: AiAnswerSource[];
   toolsCalled?: string[];
@@ -217,6 +227,17 @@ function isOptionalExecutionMode(
   return value === undefined ||
     value === "STANDARD_CHAT" ||
     value === "SUPPORT_AGENT";
+}
+
+function isIntentCategory(value: unknown): value is TradeProAiIntentCategory {
+  return (
+    value === "DEPOSIT" ||
+    value === "WITHDRAWAL" ||
+    value === "KYC" ||
+    value === "BALANCE" ||
+    value === "ACCOUNT_ACCESS" ||
+    value === "OTHER"
+  );
 }
 
 function isOptionalUsage(value: unknown): value is TradeProAiUsage | undefined {
@@ -413,6 +434,9 @@ function normalizePersistentResult(
 ): PersistentTradeProAiResult {
   return {
     ...result,
+    intentCategory: isIntentCategory(result.intentCategory)
+      ? result.intentCategory
+      : undefined,
     showTradingAccountsCard:
       result.toolsCalled?.includes(TRADING_ACCOUNTS_TOOL_NAME) ||
       result.tradingAccounts != null,
@@ -435,6 +459,9 @@ function normalizeHistoryMessage(
 
   return {
     ...message,
+    intentCategory: isIntentCategory(message.intentCategory)
+      ? message.intentCategory
+      : undefined,
     showTradingAccountsCard:
       message.role === "ASSISTANT" &&
       (message.toolsCalled?.includes(TRADING_ACCOUNTS_TOOL_NAME) ||

@@ -3,6 +3,7 @@ import type {
   AiMarketQuote,
   AiNewsSource,
   TradeProAiExecutionMode,
+  TradeProAiIntentCategory,
   TradeProAiMode,
 } from "@/services/tradepro-ai.service";
 import type { TransactionFilters } from "@/types/transactions";
@@ -27,6 +28,7 @@ export type TradeProAiMessage = {
   createdAt: string;
   streamStatus?: string;
   executionMode?: TradeProAiExecutionMode;
+  intentCategory?: TradeProAiIntentCategory;
   source?: TradeProAiAnswerSource;
   sources?: AiNewsSource[];
   answerSources?: AiAnswerSource[];

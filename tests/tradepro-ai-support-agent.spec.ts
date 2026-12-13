@@ -115,6 +115,7 @@ test("keeps standard chat unchanged and explicitly runs the development support 
         category: "KYC_GUIDANCE",
         requiresLiveData: false,
         executionMode: "STANDARD_CHAT",
+        intentCategory: "OTHER",
         sources: [],
         answerSources: [],
         marketQuote: null,
@@ -141,6 +142,7 @@ test("keeps standard chat unchanged and explicitly runs the development support 
         category: "KYC_GUIDANCE",
         requiresLiveData: false,
         executionMode: "SUPPORT_AGENT",
+        intentCategory: "KYC",
         usage: {
           inputTokens: null,
           outputTokens: null,
@@ -237,6 +239,7 @@ test("keeps standard chat unchanged and explicitly runs the development support 
                 role: "ASSISTANT",
                 content: "Verified support-agent KYC answer.",
                 executionMode: "SUPPORT_AGENT",
+                intentCategory: "KYC",
                 answerSources: supportSources,
                 createdAt: "2026-11-17T08:00:05.000Z",
               },
@@ -278,12 +281,13 @@ test("keeps standard chat unchanged and explicitly runs the development support 
   await expect(supportMode).toHaveAttribute("aria-pressed", "false");
   await expect(
     page.getByLabel("Standard Chat information"),
-  ).toContainText("does not retrieve personal account records");
+  ).toContainText("without retrieving personal account records");
   await prompt.fill("Explain standard verification");
   await send.click();
   await expect(messageLog.getByText("Standard verification answer.")).toBeVisible();
   await expect(messageLog.getByText("Standard verification draft.")).toHaveCount(0);
   await expect(messageLog.getByText("Support Agent", { exact: true })).toHaveCount(0);
+  await expect(messageLog.getByText("Intent: OTHER", { exact: true })).toHaveCount(0);
   expect(requests[0]).toEqual({
     agentHeader: undefined,
     body: { message: "Explain standard verification" },
@@ -303,6 +307,7 @@ test("keeps standard chat unchanged and explicitly runs the development support 
   await expect(messageLog.getByText("Verified support-agent KYC answer.")).toBeVisible();
   await expect(messageLog.getByText("Unverified support draft.")).toHaveCount(0);
   await expect(messageLog.getByText("Support Agent", { exact: true })).toBeVisible();
+  await expect(messageLog.getByText("Intent: KYC", { exact: true })).toBeVisible();
   const sources = messageLog.getByRole("region", { name: "Sources" });
   await expect(sources.getByText("TradePro KYC Guide")).toBeVisible();
   await expect(sources.getByText("Version: 2")).toBeVisible();
@@ -331,6 +336,7 @@ test("keeps standard chat unchanged and explicitly runs the development support 
     .click();
   await expect(messageLog.getByText("Verified support-agent KYC answer.")).toBeVisible();
   await expect(messageLog.getByText("Support Agent", { exact: true })).toBeVisible();
+  await expect(messageLog.getByText("Intent: KYC", { exact: true })).toBeVisible();
   await expect(supportMode).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("region", { name: "Sources" })).toBeVisible();
 
