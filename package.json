@@ -8,10 +8,14 @@
     "start": "next start",
     "lint": "eslint",
     "test:login": "playwright test tests/login.spec.ts --project=chromium",
+    "test:report": "playwright test tests/funds-history.spec.ts --project=chromium --headed",
     "test:login:headed": "playwright test tests/login.spec.ts --project=chromium --headed",
     "test:transfer": "playwright test tests/transfer.spec.ts --project=chromium",
     "test:notifications": "playwright test tests/notifications.spec.ts --project=chromium",
-    "test:profile": "playwright test tests/profile-routing.spec.ts --project=chromium"
+    "test:profile": "playwright test tests/profile-routing.spec.ts --project=chromium",
+    "test:e2e": "playwright test",
+    "test:e2e:ci": "playwright test --project=chromium",
+    "test:e2e:report": "playwright show-report"
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.2",

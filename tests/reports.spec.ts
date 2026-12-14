@@ -188,6 +188,7 @@ async function fulfillTransferReport(route: Route) {
 
 test.describe("Customer reports", () => {
   test.beforeEach(async ({ context, page }) => {
+    await page.clock.setFixedTime(new Date("2026-10-14T12:00:00.000Z"));
     await context.addCookies([
       {
         name: "access_token",

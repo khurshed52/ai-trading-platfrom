@@ -95,13 +95,24 @@ test('expired session logs out and redirects to login', async ({
     },
   ]);
 
-  await page.route('**/api/backend/User/GetUserDetail', async (route) => {
+  await page.route('**/api/backend/profile', async (route) => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({
         statusCode: 103,
         message: 'Invalid session or expired',
+        data: null,
+      }),
+    });
+  });
+  await page.route('**/api/auth/refresh', async (route) => {
+    await route.fulfill({
+      status: 401,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        statusCode: 401,
+        message: 'Refresh token is expired',
         data: null,
       }),
     });
