@@ -12,6 +12,8 @@ permissions:
 env:
   NEXT_PUBLIC_API_URL: "http://127.0.0.1:65535/"
   NEXT_PUBLIC_SUPPORT_URL: "https://support.example.invalid"
+  NEXT_PUBLIC_SENTRY_DSN: ""
+  NEXT_PUBLIC_SENTRY_ENVIRONMENT: "test"
 
 jobs:
   frontend-checks:
