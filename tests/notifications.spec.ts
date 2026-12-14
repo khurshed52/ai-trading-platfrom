@@ -201,5 +201,7 @@ test("keeps the header, dashboard, and center synchronized after read mutations"
 
   await page.getByRole("button", { name: "check Mark all as read" }).click();
   await expect(page.getByText("All notifications marked as read successfully")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Notifications" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Notifications", exact: true }),
+  ).toBeVisible();
 });

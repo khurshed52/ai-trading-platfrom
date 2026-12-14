@@ -176,11 +176,9 @@ test("renders the redesigned dashboard and preserves navigation", async ({
   });
   await expect(assistantLink).toBeVisible();
   await expect(assistantLink).toHaveAttribute("href", "/tradepro-ai");
+  await expect(assistantLink).toContainText("Balances & Funds");
   await expect(assistantLink).toContainText(
-    "balances, deposits, withdrawals",
-  );
-  await expect(assistantLink).toContainText(
-    "transactions, account status, market news",
+    "Deposits & Withdrawals",
     { timeout: 6_000 },
   );
   await assistantLink.click();

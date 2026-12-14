@@ -80,6 +80,7 @@ test("loads and filters funds transactions with POST bodies", async ({ page }) =
         statusCode: 200,
         message: "Profile fetched successfully",
         data: {
+          id: "funds-history-user",
           name: "sid test",
           email: "sid@example.com",
           status: "APPROVED",
