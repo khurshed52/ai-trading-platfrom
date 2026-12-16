@@ -1,0 +1,6 @@
+"services": [
+  {
+    "binding": "WORKER_SELF_REFERENCE",
+    "service": "ai-trading-platfrom"   // was: ai-trading-frontend
+  }
+]
