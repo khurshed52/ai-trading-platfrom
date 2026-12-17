@@ -29,7 +29,7 @@ export default function MarketNews() {
         </h1>
 
         <p className="mb-0 mt-1 text-sm text-slate-500">
-          Latest global financial market updates
+         Stay ahead with real-time market insights
         </p>
       </div>
 
