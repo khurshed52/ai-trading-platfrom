@@ -1,15 +1,19 @@
+
 "use client";
 
 import Link from "next/link";
-import { ROUTES } from "@/constants/routes";
-import { useLogout } from "@/hooks/useAuth";
+import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+
 import {
   Avatar,
   Button,
   Dropdown,
   Layout,
 } from "antd";
+
 import type { MenuProps } from "antd";
+
 import {
   DownOutlined,
   LogoutOutlined,
@@ -20,19 +24,23 @@ import {
   UserOutlined,
 } from "@ant-design/icons";
 
-const { Header } = Layout;
-import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
+import { ROUTES } from "@/constants/routes";
+import { useLogout } from "@/hooks/useAuth";
+import { useUserDetail } from "@/hooks/useUser";
+
 import {
   beginAuthLogout,
   notifyAuthLogout,
 } from "@/lib/auth-events";
-import { useUserDetail } from "@/hooks/useUser";
+
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { notificationKeys } from "@/hooks/useNotifications";
 import { tradingAccountKeys } from "@/hooks/useAccounts";
 import { fundTransactionKeys } from "@/hooks/useTransactions";
+
 import { HeaderAssistantLink } from "./header-assistant-link";
+
+const { Header } = Layout;
 
 type DashboardHeaderProps = {
   collapsed: boolean;
@@ -58,7 +66,7 @@ const profileMenu: MenuProps["items"] = [
     key: "logout",
     icon: <LogoutOutlined />,
     danger: true,
-    label: "Log out"
+    label: "Log out",
   },
 ];
 
@@ -69,17 +77,25 @@ export default function DashboardHeader({
 }: DashboardHeaderProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { isPending: isLoggingOut, mutate: logout } = useLogout();
+
+  const { isPending: isLoggingOut, mutate: logout } =
+    useLogout();
+
   const { data: userData } = useUserDetail();
+
   const user = userData?.data;
+
   const fullName = [
-    user?.customer?.customerFirstName || user?.customer_FirstName,
+    user?.customer?.customerFirstName ||
+      user?.customer_FirstName,
     user?.customer_MiddleName,
-    user?.customer?.customerLastName || user?.customer_LastName,
+    user?.customer?.customerLastName ||
+      user?.customer_LastName,
   ]
     .map((namePart) => namePart?.trim())
     .filter(Boolean)
     .join(" ");
+
   function handleProfileMenuClick({
     key,
   }: {
@@ -87,14 +103,25 @@ export default function DashboardHeader({
   }) {
     if (key === "logout") {
       beginAuthLogout();
+
       void queryClient.cancelQueries();
 
       logout(undefined, {
         onSettled: () => {
-          queryClient.removeQueries({ queryKey: notificationKeys.all });
-          queryClient.removeQueries({ queryKey: tradingAccountKeys.all });
-          queryClient.removeQueries({ queryKey: fundTransactionKeys.all });
+          queryClient.removeQueries({
+            queryKey: notificationKeys.all,
+          });
+
+          queryClient.removeQueries({
+            queryKey: tradingAccountKeys.all,
+          });
+
+          queryClient.removeQueries({
+            queryKey: fundTransactionKeys.all,
+          });
+
           notifyAuthLogout();
+
           router.replace(ROUTES.AUTH.LOGIN);
         },
       });
@@ -104,7 +131,9 @@ export default function DashboardHeader({
   return (
     <Header
       className={`!fixed !inset-x-0 !top-0 !z-40 !flex !h-[76px] !items-center !border-b !border-slate-200/80 !bg-white/95 !px-4 !leading-normal backdrop-blur-xl sm:!px-6 lg:!px-7 ${
-        collapsed ? "lg:!left-[88px]" : "lg:!left-[252px]"
+        collapsed
+          ? "lg:!left-[88px]"
+          : "lg:!left-[252px]"
       }`}
       style={{
         boxShadow: "0 5px 25px rgba(15, 23, 42, 0.04)",
@@ -157,7 +186,9 @@ export default function DashboardHeader({
           <Dropdown
             menu={{
               items: profileMenu?.map((item) =>
-                item && "key" in item && item.key === "logout"
+                item &&
+                "key" in item &&
+                item.key === "logout"
                   ? { ...item, disabled: isLoggingOut }
                   : item,
               ),
@@ -168,12 +199,17 @@ export default function DashboardHeader({
           >
             <button
               type="button"
+              aria-label="Open account menu"
               className="flex items-center gap-2 rounded-xl border-0 bg-transparent p-1.5 text-left transition hover:bg-slate-50 sm:gap-3"
             >
+              {/* Profile picture with default icon fallback */}
               <Avatar
+                key={user?.profileImageUrl ?? "default-avatar"}
                 size={40}
+                src={user?.profileImageUrl || undefined}
+                alt={`${fullName || "TradePro User"}'s profile picture`}
                 icon={<UserOutlined />}
-                className="!bg-blue-100 !text-blue-700"
+                className="shrink-0 !bg-blue-100 !text-blue-700"
               />
 
               <div className="hidden min-w-0 md:block">
