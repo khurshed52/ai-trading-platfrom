@@ -6,6 +6,7 @@ export type UserDetail = {
   email: string;
   role: string;
   isActive: boolean;
+  profileImageUrl: string | null;
   status: string;
   permissions: {
     withdrawalAllowed: boolean;
@@ -35,6 +36,25 @@ export type UserDetail = {
   };
 };
 
+export type UpdateProfilePayload = {
+  profileImageKey: string;
+};
+
+export type UpdateProfileResponse = {
+  profileImageKey: string;
+};
+
+
 export function getUserDetail() {
   return internalApiFetch<UserDetail>("/api/backend/profile");
+}
+
+export function updateProfile(payload: UpdateProfilePayload) {
+  return internalApiFetch<UpdateProfileResponse>(
+    "/api/backend/profile",
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    },
+  );
 }

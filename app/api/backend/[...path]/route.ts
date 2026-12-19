@@ -1,3 +1,4 @@
+
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -34,29 +35,42 @@ async function handleRequest(
     }
 
     const url = `${BASE_URL}${endpoint}${request.nextUrl.search}`;
+
     const idempotencyKey = request.headers.get("idempotency-key");
 
-    let body: string | undefined;
+    // Preserve the original Content-Type, including multipart boundary.
+    const contentType =
+      request.headers.get("content-type") || "application/json";
+
+    const isMultipart = contentType
+      .toLowerCase()
+      .startsWith("multipart/form-data");
+
+    let body: string | ArrayBuffer | undefined;
 
     if (
       request.method !== "GET" &&
       request.method !== "HEAD"
     ) {
-      body = await request.text();
+      // Preserve binary data for file uploads.
+      // Keep existing text handling for JSON requests.
+      body = isMultipart
+        ? await request.arrayBuffer()
+        : await request.text();
     }
 
     const response = await fetch(url, {
       method: request.method,
 
       headers: {
-        "Content-Type": "application/json",
+        "Content-Type": contentType,
         Authorization: `Bearer ${token}`,
         ...(idempotencyKey && {
           "Idempotency-Key": idempotencyKey,
         }),
       },
 
-      ...(body && {
+      ...(body !== undefined && {
         body,
       }),
     });
