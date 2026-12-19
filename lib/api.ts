@@ -131,6 +131,22 @@ async function refreshSession(): Promise<RefreshSessionResult> {
   return refreshSessionPromise;
 }
 
+function buildRequestHeaders(options?: RequestInit): Headers {
+  const headers = new Headers(options?.headers);
+
+  const isFormData =
+    typeof FormData !== "undefined" &&
+    options?.body instanceof FormData;
+
+  if (isFormData) {
+    headers.delete("Content-Type");
+  } else if (!headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  return headers;
+}
+
 export async function apiFetch<T>(
   endpoint: string,
   options?: RequestInit
@@ -178,10 +194,7 @@ export async function internalApiFetch<T>(
   let response = await fetch(endpoint, {
     ...options,
 
-    headers: {
-      "Content-Type": "application/json",
-      ...options?.headers,
-    },
+    headers: buildRequestHeaders(options),
   });
 
   let result = normalizeInternalResponse<T>(
@@ -207,10 +220,7 @@ export async function internalApiFetch<T>(
     if (refreshResult === "refreshed") {
       response = await fetch(endpoint, {
         ...options,
-        headers: {
-          "Content-Type": "application/json",
-          ...options?.headers,
-        },
+        headers: buildRequestHeaders(options),
       });
       result = normalizeInternalResponse<T>(
         await response.json(),
